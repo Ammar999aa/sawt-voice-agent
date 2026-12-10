@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from sawt.arabic import normalize, tokens
+from sawt.arabic import normalize, tokens, variants
 from sawt.menu import DEFAULT_MENU_PATH, Menu, MenuDataError
 
 
@@ -37,6 +37,13 @@ def test_normalize_digits_and_case():
 def test_tokens_strip_clitic_prefixes():
     assert tokens("تميس بالجبن") == ["تميس", "جبن"]
     assert tokens("سلطة سيزر بالدجاج") == ["سلطه", "سيزر", "دجاج"]
+
+
+def test_variants_try_with_and_without_leading_waw():
+    assert variants("وحمص") == ("وحمص", "حمص")
+    assert variants("ورق") == ("ورق", "رق")  # real و: the matcher keeps "ورق"
+    assert variants("حمص") == ("حمص",)
+    assert variants("وش") == ("وش",)  # too short to be و + a word
 
 
 # --- loading -----------------------------------------------------------------
@@ -129,6 +136,21 @@ def test_search_tolerates_a_full_utterance(menu):
 def test_search_ignores_quantities_in_both_digit_systems(menu):
     assert ids(menu, "عطني ٢ شاورما دجاج", n=1) == {"sandwiches_07"}
     assert ids(menu, "عطني 2 شاورما دجاج", n=1) == {"sandwiches_07"}
+
+
+def test_search_conjunction_waw(menu):
+    # "و" (and) attached to a dish name, as callers list items
+    assert top(menu, "وحمص") == "appetizers_01"
+    assert "appetizers_01" in ids(menu, "ابي كبسة لحم وحمص")
+
+
+@pytest.mark.parametrize("query, expected", [
+    ("ورق عنب", "appetizers_05"),
+    ("وجبة دجاج عائلية", "chicken_12"),
+    ("مكرونة وردية", "pasta_10"),
+])
+def test_search_keeps_words_that_start_with_a_real_waw(menu, query, expected):
+    assert top(menu, query) == expected
 
 
 def test_search_ambiguous_query_returns_all_candidates(menu):

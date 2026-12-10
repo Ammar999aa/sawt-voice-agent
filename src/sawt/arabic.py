@@ -40,3 +40,15 @@ def strip_prefix(token: str) -> str:
 
 def tokens(text: str) -> list[str]:
     return [strip_prefix(t) for t in normalize(text).split()]
+
+
+def variants(token: str) -> tuple[str, ...]:
+    """Readings of a token to try when matching.
+
+    A leading و is often the conjunction "and" ("كبسة وحمص"), but some words
+    start with a real و (ورق، وجبة، وردية). Rather than guess, return both
+    readings and let the matcher keep whichever fits better.
+    """
+    if token.startswith("و") and len(token) >= 3:
+        return (token, token[1:])
+    return (token,)

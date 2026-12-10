@@ -12,7 +12,7 @@ from pathlib import Path
 
 from rapidfuzz import fuzz
 
-from sawt.arabic import normalize, tokens
+from sawt.arabic import normalize, tokens, variants
 
 DEFAULT_MENU_PATH = Path(__file__).resolve().parents[2] / "data" / "restaurant-menu-complex.csv"
 
@@ -123,15 +123,18 @@ class Menu:
 
         The parameter values may need to be changed.
         """
-        q = [t for t in tokens(query) if not t.isdigit()]
+        # Each query word with its possible readings, e.g. "وحمص" -> ("وحمص", "حمص")
+        q = [variants(t) for t in tokens(query) if not t.isdigit()]
         if not q:
             return []
+        q_flat = [v for readings in q for v in readings]
         results = []
         for item in self.items.values():
             names = self._names[item.id]
             all_tokens = [t for name in names for t in name]
-            item_cov = max(sum(_best(t, q) for t in name) / len(name) for name in names)
-            query_cov = sum(_best(t, all_tokens) for t in q) / len(q)
+            item_cov = max(sum(_best(t, q_flat) for t in name) / len(name) for name in names)
+            # A query word counts once, by its best-matching reading
+            query_cov = sum(max(_best(v, all_tokens) for v in readings) for readings in q) / len(q)
             score = 0.7 * item_cov + 0.3 * query_cov
             if score >= _MIN_SCORE:
                 available = item.available_at(branch) if branch else None

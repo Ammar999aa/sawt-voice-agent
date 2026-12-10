@@ -1,0 +1,29 @@
+# Local-only files
+private/
+
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Generated audio / outputs
+out/
+*.wav
+*.mp3
+!samples/**/*.wav
+!samples/**/*.mp3
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

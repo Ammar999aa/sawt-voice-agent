@@ -1,0 +1,43 @@
+{
+  "branches": {
+    "ruh_olaya":  {"name_ar": "فرع العليا",  "city": "riyadh", "address_ar": "شارع العليا العام، حي العليا، الرياض"},
+    "ruh_narjis": {"name_ar": "فرع النرجس",  "city": "riyadh", "address_ar": "طريق أبو بكر الصديق، حي النرجس، الرياض"},
+    "ruh_malqa":  {"name_ar": "فرع الملقا",  "city": "riyadh", "address_ar": "طريق الأمير محمد بن سعد، حي الملقا، الرياض"},
+    "jed_rawdah": {"name_ar": "فرع الروضة",  "city": "jeddah", "address_ar": "شارع الأمير سلطان، حي الروضة، جدة"}
+  },
+
+  "cities": {
+    "riyadh": {"name_ar": "الرياض"},
+    "jeddah": {"name_ar": "جدة"}
+  },
+
+  "cities_not_served": ["الدمام", "الخبر", "مكة", "المدينة", "الطائف", "أبها", "تبوك", "القصيم"],
+
+  "tiers": {
+    "local": {"fee_sar": 10, "eta_min": 25, "eta_max": 35},
+    "near":  {"fee_sar": 15, "eta_min": 35, "eta_max": 45}
+  },
+
+  "zones": [
+    {"id": "ruh_olaya",       "name_ar": "العليا",     "city": "riyadh", "aliases": [],                    "branch": "ruh_olaya",  "tier": "local"},
+    {"id": "ruh_sulaimaniyah","name_ar": "السليمانية", "city": "riyadh", "aliases": [],                    "branch": "ruh_olaya",  "tier": "near"},
+    {"id": "ruh_muruj",       "name_ar": "المروج",     "city": "riyadh", "aliases": [],                     "branch": "ruh_olaya",  "tier": "near"},
+
+    {"id": "ruh_narjis",      "name_ar": "النرجس",     "city": "riyadh", "aliases": [],                    "branch": "ruh_narjis", "tier": "local"},
+    {"id": "ruh_yasmin",      "name_ar": "الياسمين",   "city": "riyadh", "aliases": [],                    "branch": "ruh_narjis", "tier": "near"},
+    {"id": "ruh_arid",        "name_ar": "العارض",     "city": "riyadh", "aliases": [],                     "branch": "ruh_narjis", "tier": "near"},
+
+    {"id": "ruh_malqa",       "name_ar": "الملقا",     "city": "riyadh", "aliases": ["الملقى"],            "branch": "ruh_malqa",  "tier": "local"},
+    {"id": "ruh_hittin",      "name_ar": "حطين",       "city": "riyadh", "aliases": [],                     "branch": "ruh_malqa",  "tier": "near"},
+    {"id": "ruh_sahafa",      "name_ar": "الصحافة",    "city": "riyadh", "aliases": [],                     "branch": "ruh_malqa",  "tier": "near"},
+
+    {"id": "ruh_shifa",       "name_ar": "الشفا",      "city": "riyadh", "aliases": [],                     "branch": "ruh_olaya",  "tier": null},
+    {"id": "ruh_aziziyah",    "name_ar": "العزيزية",   "city": "riyadh", "aliases": [],                     "branch": "ruh_olaya",  "tier": null},
+
+    {"id": "jed_rawdah",      "name_ar": "الروضة",     "city": "jeddah", "aliases": [],                     "branch": "jed_rawdah", "tier": "local"},
+    {"id": "jed_zahra",       "name_ar": "الزهراء",    "city": "jeddah", "aliases": ["الزهرا"],             "branch": "jed_rawdah", "tier": "near"},
+    {"id": "jed_khalidiyah",  "name_ar": "الخالدية",   "city": "jeddah", "aliases": [],                     "branch": "jed_rawdah", "tier": "near"},
+    {"id": "jed_salamah",     "name_ar": "السلامة",    "city": "jeddah", "aliases": [],                     "branch": "jed_rawdah", "tier": "near"},
+    {"id": "jed_obhur",       "name_ar": "أبحر",       "city": "jeddah", "aliases": [],                    "branch": "jed_rawdah", "tier": null}
+  ]
+}

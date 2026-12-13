@@ -155,7 +155,9 @@ def test_quote_totals_pickup(order):
 
 def test_quote_lists_what_is_missing(order):
     e = error(order.make_quote)
-    assert e.details["missing"] == ["service", "branch", "items"]
+    assert e.details["missing"] == ["service", "items"]
+    order.set_service(Service.PICKUP)
+    assert error(order.make_quote).details["missing"] == ["branch", "items"]
 
 
 def test_confirm_needs_a_current_quote(order):

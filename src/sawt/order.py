@@ -37,6 +37,7 @@ class Line:
     item: MenuItem
     quantity: int
     options: dict[str, tuple[str, ...]]  # group id -> chosen option ids
+    note: str = ""  # free text from the caller, e.g. "بدون بصل"; not priced
 
     @property
     def unit_price(self) -> Decimal:
@@ -126,7 +127,7 @@ class Order:
     # --- basket ----------------------------------------------------------------
 
     def add_item(self, item_id: str, quantity: int = 1,
-                 options: dict[str, list[str]] | None = None) -> Line:
+                 options: dict[str, list[str]] | None = None, note: str = "") -> Line:
         self._check_open()
         item = self.menu.get(item_id)
         if item is None:
@@ -134,14 +135,15 @@ class Order:
         if self.branch_id and not item.available_at(self.branch_id):
             raise OrderError("item_unavailable", item_id=item_id, branch_id=self.branch_id)
         line = Line(self._next_line_id, item, _check_quantity(quantity),
-                    _check_options(item, options or {}))
+                    _check_options(item, options or {}), note.strip())
         self._next_line_id += 1
         self.lines.append(line)
         self._changed()
         return line
 
     def update_item(self, line_id: int, quantity: int | None = None,
-                    options: dict[str, list[str]] | None = None) -> Line:
+                    options: dict[str, list[str]] | None = None,
+                    note: str | None = None) -> Line:
         """Change a line's quantity and/or options. Options given here replace
         the line's options for those groups; other groups are kept."""
         self._check_open()
@@ -152,6 +154,8 @@ class Order:
         if options is not None:
             merged = {**{g: list(o) for g, o in line.options.items()}, **options}
             new = replace(new, options=_check_options(line.item, merged))
+        if note is not None:
+            new = replace(new, note=note.strip())
         self.lines[i] = new
         self._changed()
         return new
@@ -174,21 +178,26 @@ class Order:
         """Check the order is ready and record that its total is being read back.
 
         The totals themselves are `subtotal`, `delivery_fee` and `total`."""
-        missing = []
-        if self.service is None:
-            missing.append("service")
-        if self.service == Service.DELIVERY and self.zone is None:
-            missing.append("location")
-        if self.branch_id is None:
-            missing.append("branch")
-        if not self.lines:
-            missing.append("items")
-        if missing:
+        if missing := self.missing():
             raise OrderError("incomplete", missing=missing)
         if bad := self.unavailable_lines():
             raise OrderError("items_unavailable", line_ids=[l.id for l in bad],
                              branch_id=self.branch_id)
         self.quoted_rev = self.rev
+
+    def missing(self) -> list[str]:
+        """What the order still needs before it can be quoted, in asking order."""
+        missing = []
+        if self.service is None:
+            missing.append("service")
+        if self.service == Service.DELIVERY and self.zone is None:
+            missing.append("location")
+        # Delivery gets its branch from the location; only pickup asks for one.
+        if self.service == Service.PICKUP and self.branch_id is None:
+            missing.append("branch")
+        if not self.lines:
+            missing.append("items")
+        return missing
 
     def confirm(self) -> str:
         """Place the order. Calling again returns the same order id."""

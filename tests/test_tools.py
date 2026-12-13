@@ -116,7 +116,7 @@ def test_location_change_flags_unavailable_item(s):
 
 def test_change_after_hearing_total(s):
     call(s, "set_service", service="pickup")
-    call(s, "choose_branch", branch_id="ruh_malqa")
+    call(s, "choose_branch", branch="ruh_malqa")
     call(s, "add_item", **KABSA)
     assert call(s, "get_quote")["total"] == 42
     r = call(s, "update_item", line_id=1, options={"portion": ["large"]})
@@ -139,6 +139,21 @@ def test_out_of_range_offers_pickup(s):
     call(s, "set_service", service="delivery")
     r = call(s, "set_location", text="الشفا")
     assert r["error"] == "not_deliverable" and r["nearest_branch"] == "ruh_olaya"
+
+
+@pytest.mark.parametrize("branch", ["ruh_narjis", "فرع النرجس", "النرجس", "نرجس"])
+def test_choose_branch_by_id_or_arabic_name(s, branch):
+    call(s, "set_service", service="pickup")
+    assert call(s, "choose_branch", branch=branch)["ok"]
+    assert s.order.branch_id == "ruh_narjis"
+
+
+def test_unknown_branch_lists_the_branches(s):
+    call(s, "set_service", service="pickup")
+    r = call(s, "choose_branch", branch="فرع الدمام")
+    assert r["error"] == "unknown_branch"
+    assert {"id": "ruh_olaya", "name_ar": "فرع العليا"} in r["branches"]
+    assert s.order.branch_id is None
 
 
 def test_complaint_and_human_any_time(s):

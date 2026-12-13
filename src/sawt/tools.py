@@ -14,6 +14,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
+from sawt.arabic import tokens
 from sawt.menu import Menu
 from sawt.order import Line, Order, OrderError, Service
 from sawt.zones import Status, Zones
@@ -50,7 +51,7 @@ class SetLocation(BaseModel):
 
 class ChooseBranch(BaseModel):
     """Choose the pickup branch (pickup only)."""
-    branch_id: str
+    branch: str = Field(description="Branch id or its Arabic name, e.g. 'ruh_narjis' or 'فرع النرجس'")
 
 
 class SearchMenu(BaseModel):
@@ -122,8 +123,23 @@ def _set_location(s: Session, a: SetLocation) -> dict:
 
 
 def _choose_branch(s: Session, a: ChooseBranch) -> dict:
-    s.order.set_branch(a.branch_id)
+    branch_id = _find_branch(s, a.branch)
+    if branch_id is None:
+        return _fail("unknown_branch", given=a.branch,
+                     branches=[{"id": b.id, "name_ar": b.name_ar} for b in s.zones.branches.values()])
+    s.order.set_branch(branch_id)
     return {}
+
+
+def _find_branch(s: Session, text: str) -> str | None:
+    """A branch id, or a branch named in the text ("فرع النرجس", "النرجس")."""
+    if text in s.zones.branches:
+        return text
+    words = set(tokens(text)) - {"فرع"}
+    for b in s.zones.branches.values():
+        if set(tokens(b.name_ar)) - {"فرع"} <= words:
+            return b.id
+    return None
 
 
 def _search_menu(s: Session, a: SearchMenu) -> dict:

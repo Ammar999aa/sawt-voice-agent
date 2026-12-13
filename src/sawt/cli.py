@@ -8,6 +8,7 @@ from openai import OpenAI
 
 from sawt.agent import GREETING, Agent
 from sawt.menu import Menu
+from sawt.speech_text import to_speech
 from sawt.tools import Session, summary, to_json
 from sawt.zones import Zones
 
@@ -48,6 +49,8 @@ def main() -> None:
             print("  order:", to_json(summary(session)))
             print(f"  [{agent.latency:.1f}s]")
         print(f"الوكيل: {reply}")
+        if args.show_state and to_speech(reply) != reply:
+            print(f"  spoken: {to_speech(reply)}")
     if session.transferred:
         print("\n[transferred to a human agent]")
 

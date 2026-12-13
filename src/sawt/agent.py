@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 import openai
 
+from sawt.order import Service
 from sawt.tools import READ_ONLY, Session, call_tool, summary, to_json, tool_schemas
 
 SYSTEM_PROMPT = """\
@@ -37,7 +38,8 @@ Rules:
   naming the options (e.g. "فردي ولا كبير ولا عائلي؟").
 - To finish: call get_quote, read back the items, delivery fee and total from its result,
   and ask for a clear yes. After ANY change, call get_quote again and read the new total.
-  Call confirm_order only in the turn where the caller says yes, then say the order number.
+  Call confirm_order only in the turn where the caller says yes; the confirmation with the
+  order number is then said for you.
 - A complaint or a human agent can be asked for at any time: use open_complaint or
   transfer_to_human.
 - If you are unsure what the caller meant, ask them to repeat or clarify.
@@ -75,6 +77,7 @@ class Agent:
         self.latency: float = 0.0         # seconds spent in the last turn
         self.usage = {"prompt_tokens": 0, "completion_tokens": 0}  # whole call so far
         self.last_error: str | None = None  # last API error, for logs
+        self._announced = False             # confirmation sentence already said
 
     def respond(self, text: str) -> str:
         start = time.monotonic()
@@ -138,10 +141,23 @@ class Agent:
         return None
 
     def _finish(self, text: str, reply: str, start: float) -> str:
+        if self.session.order.order_id and not self._announced:
+            # The order number and total are said by code, not paraphrased by the model.
+            reply = confirmation(self.session)
+            self._announced = True
         # Only the words are kept in history; tool calls and results are dropped.
         self.history += [{"role": "user", "content": text}, {"role": "assistant", "content": reply}]
         self.latency = time.monotonic() - start
         return reply
+
+
+def confirmation(session: Session) -> str:
+    """The sentence said once the order is placed. Numbers stay digits for speech_text."""
+    o = session.order
+    branch = session.zones.branches[o.branch_id]
+    when = (f"يوصلك خلال {o.zone.eta_min} إلى {o.zone.eta_max} دقيقة" if o.service == Service.DELIVERY
+            else f"وتقدر تستلمه من {branch.name_ar}")
+    return f"تم تأكيد طلبك، رقم الطلب {o.order_id}. المجموع {o.total} ريال، {when}. يعطيك العافية."
 
 
 def _assistant_message(message) -> dict:

@@ -150,3 +150,16 @@ def test_change_in_the_confirm_turn_needs_a_new_read_back():
     a.respond("كم؟")
     a.respond("خلها ثنتين وأكد")
     assert a.trace[-1].result["error"] == "total_not_read_back"
+
+
+def test_confirmation_sentence_is_written_by_code():
+    # The model garbles the order number; the caller hears the real one.
+    a, _ = agent(calls(tool_call("get_quote")), says("٤٢، أأكد؟"),
+                 calls(tool_call("confirm_order")), says("تم، رقم الطلب 06-21-15"),
+                 says("العفو"))
+    ready_session(a)
+    a.respond("كم؟")
+    reply = a.respond("إيه أكد")
+    order_id = a.session.order.order_id
+    assert reply == f"تم تأكيد طلبك، رقم الطلب {order_id}. المجموع 42 ريال، وتقدر تستلمه من فرع الملقا. يعطيك العافية."
+    assert a.respond("شكراً") == "العفو"   # said once, then the model talks again

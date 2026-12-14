@@ -68,7 +68,7 @@ class AddItem(BaseModel):
     """Add an item. Options map option group id -> list of option ids, from get_item."""
     item_id: str
     quantity: int = 1
-    options: dict[str, list[str]] = Field(default_factory=dict)
+    options: dict[str, list[str] | str] = Field(default_factory=dict)
     note: str = Field("", description="Free-text request that is not an option, e.g. 'بدون بصل'")
 
 
@@ -76,7 +76,7 @@ class UpdateItem(BaseModel):
     """Change a basket line. Only the option groups given are replaced."""
     line_id: int
     quantity: int | None = None
-    options: dict[str, list[str]] | None = None
+    options: dict[str, list[str] | str] | None = None
     note: str | None = None
 
 
@@ -172,11 +172,53 @@ def _get_item(s: Session, a: GetItem) -> dict:
 
 
 def _add_item(s: Session, a: AddItem) -> dict:
-    return {"line": _line(s.order.add_item(a.item_id, a.quantity, a.options, a.note))}
+    options = _option_ids(s.menu.get(a.item_id), a.options)
+    return {"line": _line(s.order.add_item(a.item_id, a.quantity, options, a.note))}
 
 
 def _update_item(s: Session, a: UpdateItem) -> dict:
-    return {"line": _line(s.order.update_item(a.line_id, a.quantity, a.options, a.note))}
+    line = next((l for l in s.order.lines if l.id == a.line_id), None)
+    options = _option_ids(line.item if line else None, a.options) if a.options is not None else None
+    return {"line": _line(s.order.update_item(a.line_id, a.quantity, options, a.note))}
+
+
+def _option_ids(item, chosen: dict[str, list[str] | str]) -> dict[str, list[str]]:
+    """Accept option groups and options by id or by name, and one option without a list.
+
+    The order only takes ids ({"portion": ["large"]}). Models also send what the caller
+    said: {"الحجم": "كبير"}, {"portion": "Large"}, {"spice_level": ["حار خفيف"]}.
+    Names are matched exactly after normalization; anything unmatched is passed on
+    unchanged, so the order rejects it with the usual error.
+    """
+    if item is None:
+        return {g: [v] if isinstance(v, str) else v for g, v in chosen.items()}
+    out = {}
+    for group_key, values in chosen.items():
+        group = _match(group_key, item.option_groups, lambda g: (g.id, g.name_ar))
+        values = [values] if isinstance(values, str) else values
+        if group is None:
+            out[group_key] = values
+            continue
+        out[group.id] = [getattr(_match(v, group.options, lambda o: (o.id, o.name_ar, o.name_en)),
+                                 "id", v) for v in values]
+    return out
+
+
+def _match(text: str, things, names):
+    """The one thing whose id or name is `text` after normalization, else None.
+
+    An exact match wins. Otherwise a name containing all of the words counts
+    ("أصلي" -> "الأرز الأصلي"), but only if exactly one name does.
+    """
+    words = tokens(text)
+    if not words:
+        return None
+    named = [(t, [tokens(n) for n in names(t)]) for t in things]
+    for fits in (lambda n: n == words, lambda n: set(words) <= set(n)):
+        found = [t for t, ns in named if any(fits(n) for n in ns)]
+        if found:
+            return found[0] if len(found) == 1 else None
+    return None
 
 
 def _remove_item(s: Session, a: RemoveItem) -> dict:

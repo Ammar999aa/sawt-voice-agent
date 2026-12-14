@@ -166,3 +166,42 @@ def test_complaint_and_human_any_time(s):
     assert call(s, "open_complaint", summary="again")["ticket_id"] == r["ticket_id"]
     assert call(s, "transfer_to_human", reason="يبي موظف")["order"]["transferred_to_human"]
     assert s.transferred
+
+
+# --- options can be given by name, the way the caller said them -------------------
+
+@pytest.mark.parametrize("options", [
+    {"portion": ["single"], "rice": ["original"], "spice_level": ["mild"]},          # ids
+    {"portion": "single", "rice": "original", "spice_level": "mild"},                # no list
+    {"الحجم": ["فردي"], "rice": ["الأرز الأصلي"], "spice_level": ["حار خفيف"]},       # Arabic names
+    {"portion": ["Single"], "rice": ["Original rice"], "spice_level": ["Mild"]},     # English names
+    {"portion": ["فردي"], "rice": ["أصلي"], "spice_level": ["خفيف"]},                # part of a name
+])
+def test_add_item_accepts_option_names(s, options):
+    r = call(s, "add_item", item_id="rice_01", options=options)
+    assert r["ok"], r
+    assert s.order.lines[0].options == {"portion": ("single",), "rice": ("original",),
+                                        "spice_level": ("mild",)}
+
+
+def test_exact_option_name_wins_over_partial(s):
+    # "حار" is exactly "hot"; it is also part of "حار خفيف" and "حار وسط"
+    call(s, "add_item", item_id="rice_01",
+         options={"portion": "single", "rice": "original", "spice_level": "حار"})
+    assert s.order.lines[0].options["spice_level"] == ("hot",)
+
+
+def test_ambiguous_or_unknown_option_name_is_rejected_with_the_choices(s):
+    # "أرز" is in all three rice options: no guess
+    r = call(s, "add_item", item_id="rice_01",
+             options={"portion": "single", "rice": "أرز", "spice_level": "mild"})
+    assert r["error"] == "unknown_option"
+    assert {c["id"] for c in r["choices"]} == {"original", "white", "brown"}
+    assert s.order.lines == []
+
+
+def test_update_item_accepts_option_names(s):
+    call(s, "add_item", **KABSA)
+    r = call(s, "update_item", line_id=s.order.lines[0].id, options={"الحجم": "كبير"})
+    assert r["ok"], r
+    assert s.order.lines[0].options["portion"] == ("large",)

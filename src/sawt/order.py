@@ -239,12 +239,14 @@ def _check_options(item: MenuItem, chosen: dict[str, list[str]]) -> dict[str, tu
     for group_id, option_ids in chosen.items():
         group = item.group(group_id)
         if group is None:
-            raise OrderError("unknown_option_group", item_id=item.id, group_id=group_id)
+            raise OrderError("unknown_option_group", item_id=item.id, group_id=group_id,
+                             groups=[g.id for g in item.option_groups])
         if len(set(option_ids)) != len(option_ids):
             raise OrderError("duplicate_option", item_id=item.id, group_id=group_id)
         for o in option_ids:
             if group.option(o) is None:
-                raise OrderError("unknown_option", item_id=item.id, group_id=group_id, option_id=o)
+                raise OrderError("unknown_option", item_id=item.id, group_id=group_id, option_id=o,
+                                 choices=[{"id": c.id, "name_ar": c.name_ar} for c in group.options])
         if len(option_ids) > group.max_select:
             raise OrderError("too_many_options", item_id=item.id, group_id=group_id,
                              max_select=group.max_select)

@@ -74,6 +74,28 @@ class SearchResult:
 _MATCH_THRESHOLD = 80  # rapidfuzz ratio (0-100) for two tokens to count as the same word
 _MIN_SCORE = 0.5
 
+# Words callers say that the menu spells differently: Saudi spellings and brand names.
+# Each maps to the menu's own words, so the normal scoring does the rest.
+_ALIASES = {
+    "برقر": "برجر", "برغر": "برجر",
+    "جمبري": "روبيان",
+    "شاهي": "شاي",
+    "مويه": "مياه", "ماي": "مياه",
+    "بطاطا": "بطاطس",
+    "بيبسي": "مشروب غازي", "ببسي": "مشروب غازي", "كولا": "مشروب غازي",
+    "سفن": "مشروب غازي", "ميرندا": "مشروب غازي",
+}
+_ALIAS_TOKENS = {tokens(k)[0]: tuple(tokens(v)) for k, v in _ALIASES.items()}
+
+
+def _expand(words: list[str]) -> list[str]:
+    """Replace alias words with the menu's words: "بيبسي" and "وبيبسي" -> "مشروب", "غازي"."""
+    out = []
+    for w in words:
+        alias = next((_ALIAS_TOKENS[r] for r in variants(w) if r in _ALIAS_TOKENS), None)
+        out.extend(alias or (w,))
+    return out
+
 
 def _token_similarity(a: str, b: str) -> float:
     """0..1 similarity between two normalized tokens."""
@@ -125,7 +147,7 @@ class Menu:
         Unavailable items are still returned (flagged) so the agent can say so.
         """
         # Each query word with its possible readings, e.g. "وحمص" -> ("وحمص", "حمص")
-        q = [variants(t) for t in tokens(query) if not t.isdigit()]
+        q = [variants(t) for t in _expand(tokens(query)) if not t.isdigit()]
         if not q:
             return []
         q_flat = [v for readings in q for v in readings]

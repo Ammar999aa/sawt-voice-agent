@@ -156,6 +156,23 @@ def test_a_change_of_mind_mid_sentence_returns_both_dishes(menu):
     assert ids(menu, "كبسة لحم لا لا دجاج", n=2) == {"rice_01", "rice_02"}
 
 
+@pytest.mark.parametrize("query, expected", [
+    ("برقر دجاج كرسبي", "sandwiches_04"),   # ق for ج, as Saudis write it
+    ("جمبري مشوي", "seafood_04"),           # جمبري = روبيان
+    ("شاهي كرك", "beverages_09"),
+    ("مويه معدنية", "beverages_01"),
+    ("بطاطا مقلية", "appetizers_09"),
+    ("بيبسي", "beverages_02"),              # brand -> the menu's "مشروب غازي"
+    ("وبيبسي", "beverages_02"),             # with "and" attached
+])
+def test_search_understands_saudi_words_and_brands(menu, query, expected):
+    assert top(menu, query) == expected
+
+
+def test_two_dishes_in_one_sentence_both_come_first(menu):
+    assert ids(menu, "ابي كبسة دجاج و٢ بيبسي", n=2) == {"rice_01", "beverages_02"}
+
+
 def test_search_ignores_quantities_in_both_digit_systems(menu):
     assert ids(menu, "عطني ٢ شاورما دجاج", n=1) == {"sandwiches_07"}
     assert ids(menu, "عطني 2 شاورما دجاج", n=1) == {"sandwiches_07"}

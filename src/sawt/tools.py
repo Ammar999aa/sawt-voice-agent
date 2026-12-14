@@ -118,7 +118,16 @@ def _set_location(s: Session, a: SetLocation) -> dict:
         return _fail("city_not_served", city=found.city_mentioned)
     if found.status == Status.UNKNOWN:
         return _fail("unknown_location")
-    s.order.set_zone(found.zone.id)
+    try:
+        s.order.set_zone(found.zone.id)
+    except OrderError as e:
+        if e.code != "not_deliverable":
+            raise
+        nearest = s.zones.branches[found.zone.branch_id]
+        return _fail("not_deliverable", location=found.zone.name_ar,
+                     nearest_branch={"id": nearest.id, "name_ar": nearest.name_ar},
+                     hint="offer pickup from this branch; if the caller agrees, call "
+                          f"set_service('pickup') then choose_branch('{nearest.id}')")
     return {}
 
 

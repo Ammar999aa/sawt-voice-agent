@@ -135,10 +135,13 @@ def test_info_given_early_items_before_service(s):
     assert call(s, "get_quote")["total"] == 57   # 42 + near fee 15
 
 
-def test_out_of_range_offers_pickup(s):
+def test_out_of_range_names_the_nearest_branch(s):
     call(s, "set_service", service="delivery")
     r = call(s, "set_location", text="الشفا")
-    assert r["error"] == "not_deliverable" and r["nearest_branch"] == "ruh_olaya"
+    assert r["error"] == "not_deliverable"
+    assert r["nearest_branch"] == {"id": "ruh_olaya", "name_ar": "فرع العليا"}
+    assert "choose_branch('ruh_olaya')" in r["hint"]
+    assert s.order.zone is None
 
 
 @pytest.mark.parametrize("branch", ["ruh_narjis", "فرع النرجس", "النرجس", "نرجس"])

@@ -239,18 +239,25 @@ def main() -> None:
     print("\n" + text + f"\nSaved to {out}")
 
 
-def report(dirs: list[str]) -> None:
-    """Combine result folders into one summary, e.g. after re-running some cases."""
+def report(dirs: list[str], n_runs: int = 3) -> None:
+    """Combine result folders into one summary, e.g. after re-running cases that hit API errors.
+
+    All folders must come from the same agent code. For each model and case, the newest
+    clean runs (no API error) are used, up to n_runs; runs with an API error only fill
+    the remaining slots, so the summary still shows how many were lost.
+    """
     groups: dict[tuple[str, str], list[dict]] = {}
     for d in dirs:
-        fresh: dict[tuple[str, str], list[dict]] = {}
         for line in open(Path(d) / "runs.jsonl"):
             r = json.loads(line)
-            fresh.setdefault((r["model"], r["case"]), []).append(r)
-        groups.update(fresh)
-    runs = [r for rs in groups.values() for r in rs]
+            groups.setdefault((r["model"], r["case"]), []).append(r)
+    runs = []
+    for rs in groups.values():
+        newest_first = rs[::-1]
+        clean = [r for r in newest_first if "api_error" not in r["failures"]][:n_runs]
+        errored = [r for r in newest_first if "api_error" in r["failures"]][:n_runs - len(clean)]
+        runs += clean + errored
     models = list(dict.fromkeys(r["model"] for r in runs))
-    n_runs = max(len(rs) for rs in groups.values())
     text = summarize(runs, models, CASES, n_runs, prices())
     out = RESULTS / ("combined-" + datetime.now().strftime("%Y-%m-%d-%H%M"))
     out.mkdir(parents=True, exist_ok=True)

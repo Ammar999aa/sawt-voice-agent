@@ -10,7 +10,8 @@ for it, what it needs to run, and how I'd test it before using it with callers.
 | TTS | **`SWivid/Habibi-TTS`**, Unified checkpoint, dialect `SAU` (**non-commercial license**) | `nvidia/magpie_tts_multilingual_357m` v2607 (commercial use OK, MSA only) |
 
 **How much of this I measured.** The LLM pick rests on my own benchmark: 8 models × 13 scripted Saudi calls × 3
-runs ([bench/results/llm.md](bench/results/llm.md)). The STT and TTS picks rest on published results, each checked
+runs, then 17 calls × 3 runs on the final code, including stutters, fillers and changes of mind mid-sentence
+([bench/results/llm.md](bench/results/llm.md)). The STT and TTS picks rest on published results, each checked
 on its source page on 2026-12-14. I have not run these two models myself. Each section ends with the test that
 would confirm or overturn the pick.
 
@@ -90,6 +91,7 @@ turns, and it passed 3 of 39.
 | Task success: exact final order, 13 scripted Saudi calls × 3 | **37/39** (Qwen4-35B-A3B: 34/39; Llama 4 Maverick: 3/39) | [my benchmark](bench/results/llm.md) |
 | Tool-call accuracy | 0 invalid tool calls in 39 calls; 0 invented numbers | my benchmark |
 | Turn latency through OpenRouter (including tool calls), after the round 1 fixes | **2.3 s** median, 4.6 s p90 | my benchmark |
+| Messy speech, final code: 17 calls × 3 (stutters, fillers, changes of mind mid-sentence, Saudi words) | **50/51**, 0 invented numbers, 2.0 s median turn, 4.0 s p90 | [my benchmark](bench/results/llm.md#round-3-messy-speech-on-deepseek) |
 | Time to first answer token, non-reasoning, median across providers | 0.74 s | [Artificial Analysis](https://artificialanalysis.ai/models/deepseek-v4-1-flash-non-reasoning) |
 | Output speed, non-reasoning | 238 tokens/s | same |
 | Context | up to 1M tokens. This agent needs far less: a median of 33K prompt tokens for a whole call **[measured]** | [model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) |

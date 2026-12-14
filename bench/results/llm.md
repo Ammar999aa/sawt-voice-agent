@@ -75,6 +75,38 @@ The three remaining failures:
   Narjis. The scripted caller doesn't answer, so the order kept Al-Arid's 15 SAR fee. It read the wrong area back
   aloud, so a real caller would catch it.
 
+## Round 3: messy speech, on DeepSeek
+
+Real callers stutter, use filler words, change their mind mid-sentence and say "برقر" and "بيبسي". Four cases were
+added for that (see [`bench/README.md`](../README.md)), and the tools were made more forgiving:
+- search scores by how much of a dish's name was said, so extra words don't hurt
+- Saudi spellings and brand names are aliased to menu words
+- options are accepted by name ("كبير", "Large", "أصلي") as well as id
+- neighborhoods are matched with ب/ل/و attached ("لحطين")
+
+All 17 cases × 3 runs on the final code (`llm/2026-12-14-messy-speech/`):
+
+| Model | Passed | Invented numbers | Median turn | p90 turn | Cost / conversation |
+|---|---:|---:|---:|---:|---:|
+| deepseek/deepseek-v4.1-flash | **50/51** | 0 | 2.0s | 4.0s | $0.002 |
+
+All four messy-speech cases passed 3/3. **Honest caveat:** they also passed 12/12 on the old code. DeepSeek
+works around a weak search by itself, for example by searching "كبسة دجاج" rather than the whole sentence. So for
+this model the tool changes are a safety margin: a weaker model, or a sentence sent to search whole, now still
+finds the dish. One concrete effect: in a live run, DeepSeek sent `"portion": "single"` without a list. That used
+to be a `bad_arguments` error and a wasted round, and now it works.
+
+What re-running the benchmark *did* find was two real bugs:
+
+| Found | Cause | Fix | Before → after |
+|---|---|---|---|
+| The model asked for `get_quote` 5 times in one turn and kept getting `incomplete` | The duplicate-call guard replayed a **failed** call's result. A test then showed it also replayed a stale **successful** quote (42 instead of 84 after a change) | Remember only successful changes; never deduplicate `get_quote` | 9 replayed errors in one run → 0 |
+| "Pickup from the nearest branch" → the agent asked "which branch?" | The nearest branch was only in a tool result, and tool results leave the context after each turn | The session keeps it, and the order summary shows `nearest_branch_for_pickup` until a branch is chosen | `out_of_range_to_pickup`: 6/12 across four earlier runs → 6/6 |
+
+The one failure left is the "quoted vs said" rule (see open questions). After the caller removed an item, the
+model read the correct new total (40) from the summary instead of calling `get_quote`, so confirming was refused.
+It fails safe: the agent reads the total again.
+
 ## Why DeepSeek and not Haiku or Sonnet
 
 - **Accuracy:** a tie with Haiku. One conversation in 39 is within the noise of 3 runs per case.
@@ -117,4 +149,4 @@ Neither card claims Arabic support, so the evidence for Arabic here is this benc
 uv run python -m bench.llm_bench --runs 3 --models deepseek/deepseek-v4.1-flash,anthropic/claude-haiku-5.5
 ```
 
-Total OpenRouter spend for both rounds, including reruns: $8.34.
+Total OpenRouter spend for all three rounds, including reruns: $8.60.

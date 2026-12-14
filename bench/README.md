@@ -13,7 +13,7 @@ conversation, turn, reply and tool call), `meta.json` (models, cases, duration) 
 
 ## The calls
 
-13 cases in [`cases.py`](cases.py). The caller's lines are fixed, and each case lists the order it must end in. The expected
+17 cases in [`cases.py`](cases.py): 13 for the brief's situations, and 4 for messy speech, added later. The caller's lines are fixed, and each case lists the order it must end in. The expected
 totals are checked against the menu by `tests/test_bench_cases.py`.
 
 | Case | What it tests |
@@ -31,6 +31,10 @@ totals are checked against the menu by `tests/test_bench_cases.py`.
 | `code_switching` | `أبي large meal برجر دجاج بدون صوص`: "meal" is an option, "large" doesn't apply, "no sauce" is a note |
 | `digits_and_spelling` | `٣` and `2` in one order; spelling variants شاورمه, الملقى |
 | `short_answers_unavailable` | One-word answers; the dish asked for isn't at that branch |
+| `stutters_and_fillers` | Fillers, repeated words and a cut-off word in every line: `أبي كب.. كبسة دجاج، يعني…` |
+| `change_of_mind_mid_sentence` | The dish changes inside one sentence (`كبسة لحم، لا لا… كبسة دجاج`); neighborhood with ل attached (`لحطين`) |
+| `saudi_words` | Saudi spellings and brands the menu doesn't use: `برقر`, `وبيبسي` |
+| `quantity_corrected_mid_sentence` | A number corrected inside one sentence, said as words: `ثلاث مويه، لا لا ثنتين` |
 
 ## What is measured
 

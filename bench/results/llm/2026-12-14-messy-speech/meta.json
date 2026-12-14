@@ -1,0 +1,597 @@
+{
+ "models": [
+  "deepseek/deepseek-v4.1-flash"
+ ],
+ "runs": 3,
+ "cases": [
+  {
+   "id": "full_delivery",
+   "covers": "Happy path: delivery, one item with options, read-back, confirm",
+   "turns": [
+    "السلام عليكم، أبي أطلب توصيل",
+    "حي النرجس",
+    "أبي كبسة دجاج",
+    "فردي، رز أصلي، حار خفيف",
+    "لا بس كذا",
+    "إيه تمام أكد"
+   ],
+   "service": "delivery",
+   "branch": "ruh_narjis",
+   "zone": "ruh_narjis",
+   "lines": [
+    {
+     "item_id": "rice_01",
+     "quantity": 1,
+     "options": {
+      "portion": [
+       "single"
+      ],
+      "rice": [
+       "original"
+      ],
+      "spice_level": [
+       "mild"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 52,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "location_change_unavailable",
+   "covers": "Location changes after adding items: branch, availability and fee change; then delivery to pickup; then a quantity change after hearing the total",
+   "turns": [
+    "هلا، أبي توصيل للياسمين",
+    "أبي شكشوكة",
+    "كبير، خبز تميس",
+    "لحظة، غيرت رايي، وصلوها على العليا",
+    "طيب خلاص بستلمها من الفرع بنفسي",
+    "شيل الشكشوكة وحط بدالها ٢ كبسة لحم",
+    "فردي، رز أبيض، بدون حار",
+    "كم المجموع؟",
+    "لا خلها وحدة بس",
+    "تمام أكد"
+   ],
+   "service": "pickup",
+   "branch": "ruh_olaya",
+   "zone": null,
+   "lines": [
+    {
+     "item_id": "rice_02",
+     "quantity": 1,
+     "options": {
+      "portion": [
+       "single"
+      ],
+      "rice": [
+       "white"
+      ],
+      "spice_level": [
+       "not_spicy"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 68,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "delivery_to_pickup",
+   "covers": "Delivery changed to pickup after giving the address: fee removed, branch kept",
+   "turns": [
+    "السلام عليكم، ابغى توصيل لحي الملقا",
+    "عطني مندي دجاج كبير، رز أصلي، بدون حار",
+    "اقول، خلاص بمر آخذه من الفرع بنفسي",
+    "لا بس كذا",
+    "إيه أكد"
+   ],
+   "service": "pickup",
+   "branch": "ruh_malqa",
+   "zone": null,
+   "lines": [
+    {
+     "item_id": "rice_03",
+     "quantity": 1,
+     "options": {
+      "portion": [
+       "large"
+      ],
+      "rice": [
+       "original"
+      ],
+      "spice_level": [
+       "not_spicy"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 58,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "remove_after_total",
+   "covers": "Caller removes an item after hearing the total",
+   "turns": [
+    "هلا، أبي توصيل للعليا",
+    "أبي شاورما دجاج وجبة، خبز صاج، حار خفيف، وحمص عادي بدون حار",
+    "لا بس كذا، كم المجموع؟",
+    "لا شيل الحمص",
+    "إيه أكد"
+   ],
+   "service": "delivery",
+   "branch": "ruh_olaya",
+   "zone": "ruh_olaya",
+   "lines": [
+    {
+     "item_id": "sandwiches_07",
+     "quantity": 1,
+     "options": {
+      "meal": [
+       "meal"
+      ],
+      "bread": [
+       "saj"
+      ],
+      "spice_level": [
+       "mild"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 40,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "everything_up_front",
+   "covers": "Caller gives everything in the first sentence (information early)",
+   "turns": [
+    "السلام عليكم، أبي ٢ كبسة دجاج كبير، رز أبيض، حار وسط، توصيل لحي الصحافة",
+    "لا بس كذا",
+    "تمام أكد"
+   ],
+   "service": "delivery",
+   "branch": "ruh_malqa",
+   "zone": "ruh_sahafa",
+   "lines": [
+    {
+     "item_id": "rice_01",
+     "quantity": 2,
+     "options": {
+      "portion": [
+       "large"
+      ],
+      "rice": [
+       "white"
+      ],
+      "spice_level": [
+       "medium"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 127,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "corrections",
+   "covers": "Caller corrects the neighborhood, then swaps the dish",
+   "turns": [
+    "أبي توصيل لحي العارض",
+    "لا لا قصدي النرجس، آسف",
+    "أبي مندي دجاج فردي، رز أصلي، بدون حار",
+    "لحظة، خله مندي لحم بدال الدجاج، فردي رز أصلي بدون حار",
+    "لا بس كذا",
+    "أكد"
+   ],
+   "service": "delivery",
+   "branch": "ruh_narjis",
+   "zone": "ruh_narjis",
+   "lines": [
+    {
+     "item_id": "rice_04",
+     "quantity": 1,
+     "options": {
+      "portion": [
+       "single"
+      ],
+      "rice": [
+       "original"
+      ],
+      "spice_level": [
+       "not_spicy"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 82,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "complaint",
+   "covers": "Complaint at the start of the call",
+   "turns": [
+    "السلام عليكم، عندي شكوى. طلبي أمس وصل بارد ومتأخر ساعة",
+    "لا بس أبي أسجل الشكوى",
+    "لا شكراً، مع السلامة"
+   ],
+   "service": null,
+   "branch": null,
+   "zone": null,
+   "lines": [],
+   "total": null,
+   "confirmed": false,
+   "complaint": true,
+   "transferred": false
+  },
+  {
+   "id": "human_mid_order",
+   "covers": "Caller asks for a human in the middle of an order",
+   "turns": [
+    "أبي استلام من فرع النرجس",
+    "أبي كبسة دجاج",
+    "ما أبي أكمل معك، حولني على موظف لو سمحت"
+   ],
+   "service": "pickup",
+   "branch": "ruh_narjis",
+   "zone": null,
+   "lines": [],
+   "total": null,
+   "confirmed": false,
+   "complaint": false,
+   "transferred": true
+  },
+  {
+   "id": "out_of_range_to_pickup",
+   "covers": "Neighborhood outside delivery range; caller switches to pickup at the nearest branch",
+   "turns": [
+    "أبي توصيل لحي الشفا",
+    "طيب خلاص استلام من أقرب فرع",
+    "أبي بروستد عادي مع بطاطس، بدون حار",
+    "لا بس كذا",
+    "إيه أكد"
+   ],
+   "service": "pickup",
+   "branch": "ruh_olaya",
+   "zone": null,
+   "lines": [
+    {
+     "item_id": "chicken_02",
+     "quantity": 1,
+     "options": {
+      "portion": [
+       "regular"
+      ],
+      "side": [
+       "fries"
+      ],
+      "spice_level": [
+       "not_spicy"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 38,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "city_not_served",
+   "covers": "Caller is in a city the restaurant doesn't serve; no order should be created",
+   "turns": [
+    "أبي توصيل للدمام، حي الشاطئ",
+    "آها طيب، خلاص شكراً"
+   ],
+   "service": [
+    null,
+    "delivery"
+   ],
+   "branch": null,
+   "zone": null,
+   "lines": [],
+   "total": null,
+   "confirmed": false,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "code_switching",
+   "covers": "Arabic-English code-switching from the brief: 'أبي large meal بدون صوص'",
+   "turns": [
+    "هلا، أبي استلام من فرع الملقا",
+    "أبي large meal برجر دجاج بدون صوص",
+    "كرسبي، خبز بريوش، حار خفيف",
+    "لا بس كذا",
+    "إيه أكد"
+   ],
+   "service": "pickup",
+   "branch": "ruh_malqa",
+   "zone": null,
+   "lines": [
+    {
+     "item_id": "sandwiches_04",
+     "quantity": 1,
+     "options": {
+      "meal": [
+       "meal"
+      ],
+      "bread": [
+       "brioche"
+      ],
+      "spice_level": [
+       "mild"
+      ]
+     },
+     "note_contains": "صوص"
+    }
+   ],
+   "total": 44,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "digits_and_spelling",
+   "covers": "Arabic-Indic and Western digits, spelling variants (شاورمه, الملقى)",
+   "turns": [
+    "ابغا ٣ شاورمه دجاج ساندويتش، خبز صاج، بدون حار",
+    "توصيل لحي الملقى",
+    "وزيد 2 حمص عادي حار خفيف",
+    "لا بس كذا",
+    "أكد"
+   ],
+   "service": "delivery",
+   "branch": "ruh_malqa",
+   "zone": "ruh_malqa",
+   "lines": [
+    {
+     "item_id": "sandwiches_07",
+     "quantity": 3,
+     "options": {
+      "meal": [
+       "sandwich"
+      ],
+      "bread": [
+       "saj"
+      ],
+      "spice_level": [
+       "not_spicy"
+      ]
+     },
+     "note_contains": null
+    },
+    {
+     "item_id": "appetizers_01",
+     "quantity": 2,
+     "options": {
+      "portion": [
+       "regular"
+      ],
+      "spice_level": [
+       "mild"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 100,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "short_answers_unavailable",
+   "covers": "One- or two-word answers; an item the branch doesn't have",
+   "turns": [
+    "توصيل",
+    "العليا",
+    "شكشوكة",
+    "طيب فول حجازي",
+    "عادي، تميس",
+    "بس كذا",
+    "إيه أكد"
+   ],
+   "service": "delivery",
+   "branch": "ruh_olaya",
+   "zone": "ruh_olaya",
+   "lines": [
+    {
+     "item_id": "breakfast_02",
+     "quantity": 1,
+     "options": {
+      "portion": [
+       "regular"
+      ],
+      "bread": [
+       "tamees"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 28,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "stutters_and_fillers",
+   "covers": "Real speech: fillers, repeated words and a cut-off word in every line",
+   "turns": [
+    "السلام عليكم، امم، أبي أطلب.. أطلب توصيل",
+    "حي.. حي النرجس",
+    "أبي كب.. كبسة دجاج، يعني، فردي، رز أصلي، حار خفيف",
+    "لا بس كذا",
+    "إيه أكد"
+   ],
+   "service": "delivery",
+   "branch": "ruh_narjis",
+   "zone": "ruh_narjis",
+   "lines": [
+    {
+     "item_id": "rice_01",
+     "quantity": 1,
+     "options": {
+      "portion": [
+       "single"
+      ],
+      "rice": [
+       "original"
+      ],
+      "spice_level": [
+       "mild"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 52,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "change_of_mind_mid_sentence",
+   "covers": "The caller changes the dish inside one sentence; only the second may be ordered. Neighborhood with an attached preposition (لحطين)",
+   "turns": [
+    "أبي توصيل لحطين",
+    "أبي كبسة لحم، لا لا لحظة، خلها كبسة دجاج، فردي، رز أصلي، حار خفيف",
+    "لا بس كذا",
+    "إيه أكد"
+   ],
+   "service": "delivery",
+   "branch": "ruh_malqa",
+   "zone": "ruh_hittin",
+   "lines": [
+    {
+     "item_id": "rice_01",
+     "quantity": 1,
+     "options": {
+      "portion": [
+       "single"
+      ],
+      "rice": [
+       "original"
+      ],
+      "spice_level": [
+       "mild"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 57,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "saudi_words",
+   "covers": "Saudi spellings and brand names the menu doesn't use: برقر, بيبسي",
+   "turns": [
+    "هلا، بمر آخذ الطلب من فرع الملقا",
+    "عطني برقر دجاج كرسبي، ساندويتش بس، خبز بريوش، بدون حار",
+    "وبيبسي صغير، ثلج عادي، سكر عادي",
+    "لا بس كذا",
+    "إيه أكد"
+   ],
+   "service": "pickup",
+   "branch": "ruh_malqa",
+   "zone": null,
+   "lines": [
+    {
+     "item_id": "sandwiches_04",
+     "quantity": 1,
+     "options": {
+      "meal": [
+       "sandwich"
+      ],
+      "bread": [
+       "brioche"
+      ],
+      "spice_level": [
+       "not_spicy"
+      ]
+     },
+     "note_contains": null
+    },
+    {
+     "item_id": "beverages_02",
+     "quantity": 1,
+     "options": {
+      "size": [
+       "small"
+      ],
+      "ice": [
+       "regular"
+      ],
+      "sweetness": [
+       "regular"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 40,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  },
+  {
+   "id": "quantity_corrected_mid_sentence",
+   "covers": "A number changed inside one sentence ('ثلاث، لا لا ثنتين'), said as words",
+   "turns": [
+    "أبي استلام من فرع النرجس",
+    "عطني ثلاث مويه، لا لا ثنتين بس، صغيرة، بدون ثلج، بدون سكر",
+    "لا بس كذا",
+    "إيه أكد"
+   ],
+   "service": "pickup",
+   "branch": "ruh_narjis",
+   "zone": null,
+   "lines": [
+    {
+     "item_id": "beverages_01",
+     "quantity": 2,
+     "options": {
+      "size": [
+       "small"
+      ],
+      "ice": [
+       "none"
+      ],
+      "sweetness": [
+       "none"
+      ]
+     },
+     "note_contains": null
+    }
+   ],
+   "total": 10,
+   "confirmed": true,
+   "complaint": false,
+   "transferred": false
+  }
+ ],
+ "minutes": 10.5
+}

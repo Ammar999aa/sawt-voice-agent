@@ -67,11 +67,12 @@ This was a real file-mode run: the caller's lines were audio, transcribed by STT
 ## Tests and benchmark
 
 ```bash
-uv run pytest                                     # 173 tests, no network
+uv run pytest                                     # 211 tests, no network
 uv run python -m bench.llm_bench --runs 3 --models deepseek/deepseek-v4.1-flash
 ```
 
-The benchmark plays 13 scripted Saudi calls against a model and checks the final order exactly. See
+The benchmark plays 17 scripted Saudi calls against a model (the brief's situations, plus stutters, fillers,
+changes of mind mid-sentence and Saudi words) and checks the final order exactly. See
 [bench/README.md](bench/README.md).
 
 ## Layout

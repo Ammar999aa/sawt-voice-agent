@@ -90,6 +90,23 @@ tool results or conversation older than the last 6 turns.
 change. Within one turn, a repeated identical call that changes the order is not run again. The agent tells the model
 it was a duplicate.
 
+## Tools that expect real callers
+
+Real callers stutter, use filler words, change their mind and use Saudi words. The tools accept this where it's
+safe:
+
+| Caller says | What happens | Where |
+|---|---|---|
+| "امم يعني كب.. كبسة دجاج لو سمحت" | Search scores by how much of a dish's **name** was said; extra words can't lower it | `menu.search` |
+| "برقر"، "بيبسي"، "جمبري"، "مويه" | A small alias table maps Saudi spellings and brands to the menu's words | `menu._ALIASES` |
+| "كبسة لحم، لا لا… دجاج" | Search returns **both** dishes on purpose. Choosing the final one is the LLM's job, because only it hears the whole sentence | the LLM; benchmark case `change_of_mind_mid_sentence` |
+| "كبير"، "Large"، "أصلي" | Options accepted by id, Arabic or English name, or a unique part of a name. Ambiguous values are rejected with the valid choices | `tools._option_ids` |
+| "بحطين"، "لأبحر" | Neighborhoods are also tried without an attached ب/ل/و | `zones.resolve` |
+| "استلام من أقرب فرع" a turn later | The nearest branch is kept in the order summary, because tool results leave the context after each turn | `tools.summary` |
+
+The tools only translate what the caller said into ids. The order itself accepts exact ids only and checks every
+rule, so nothing is guessed.
+
 ## Context and reliability
 
 **How do you keep the 100+ item menu out of the main prompt?**
@@ -134,12 +151,15 @@ about the same size for the whole call. The tests check the exact message layout
 
 ## How it was tested
 
-- **173 unit tests, no network**: menu loading and data checks, Arabic search, zones, order rules, tools,
+- **211 unit tests, no network**: menu loading and data checks, Arabic search, zones, order rules, tools,
   the agent loop with a scripted fake LLM, spoken numbers, voice adapters with a fake client.
 - **LLM benchmark**: 13 scripted Saudi calls (the five situations above, plus code-switching, both digit kinds,
   spelling variants and short answers) × 3 runs × 8 models. A run passes only if the final order matches exactly.
   Results and the model choice are in [bench/results/llm.md](bench/results/llm.md). Three failures it found
-  were fixed in code, not in the prompt, and re-measured.
+  were fixed in code, not in the prompt, and re-measured. Four more cases cover messy speech (stutters, fillers,
+  changes of mind mid-sentence, Saudi words). Re-running it found two more bugs: a duplicate-call guard that
+  replayed stale results, and a fact lost when tool results leave the context. On the final code, DeepSeek
+  passes 50/51.
 - **End-to-end voice**: WAV files in, WAV replies out, ending in a confirmed order.
 
 Measured per turn in an end-to-end file-mode run (one call, 4 turns, through OpenRouter and the OpenAI API):
@@ -164,4 +184,3 @@ That's 6–8 seconds from the caller finishing to the reply starting, which is t
 5. **Guardrails from the business.** A quantity limit ("100 كبسة?"), opening hours, and payment.
 6. **Monitoring.** Log every tool error, refusal, fallback and transfer, and replay the benchmark on every change.
    That's the product proposal in [PRODUCT.md](PRODUCT.md).
-7. **Search.** Score dish matches by name coverage only, and add dialect and brand words (برقر, بيبسي).

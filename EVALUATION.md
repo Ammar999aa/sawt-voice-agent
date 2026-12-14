@@ -40,8 +40,9 @@ the Saudi test set.
 | Hardware | 2B params, 4.3 GB of weights (bf16). Should fit a 16–24 GB GPU (L4, A10) with room for batching **[inferred]** | model card, file listing |
 | License | Apache-2.0 | model card |
 
-**Expected latency in this pipeline [inferred]:** endpoint detection (about 300–500 ms of silence) plus decoding a
-2–5 s utterance (well under 100 ms on an L4-class GPU, scaling down from the B200 figure). That's about 0.5 s from
+**Expected latency on a real phone line [inferred]:** the demo is push-to-talk (Enter to stop), but a caller can't
+press a key, so production needs end-of-speech detection: about 300–500 ms of silence. Then decoding a 2–5 s
+utterance takes well under 100 ms on an L4-class GPU (scaling down from the B200 figure). That's about 0.5 s from
 the caller stopping to text. Today's hosted STT takes 1.7–2.2s **[measured]**.
 
 **Weaknesses:**

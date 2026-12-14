@@ -9,18 +9,18 @@ reaches the order.
 
 ```mermaid
 flowchart LR
-    caller((Caller audio)) --> STT[STT<br/>gpt-4o-transcribe]
+    caller((Caller audio)) --> STT[STT: gpt-4o-transcribe]
     STT -- Arabic text --> agent
     subgraph agent [Agent loop · src/sawt/agent.py]
-        LLM[LLM<br/>DeepSeek V4.1 Flash]
+        LLM[LLM: DeepSeek V4.1 Flash]
     end
-    LLM -- "tool call (JSON)" --> tools[Tools · tools.py<br/>validate · run · report]
+    LLM -- "tool call (JSON)" --> tools[Tools: validate, run, report]
     tools -- "result + order summary" --> LLM
-    tools --> menu[(Menu<br/>144 items)]
-    tools --> zones[(Zones<br/>16 neighborhoods)]
-    tools --> order[(Order state<br/>order.py)]
-    LLM -- reply text --> speech[speech_text.py<br/>digits → spoken Arabic]
-    speech --> TTS[TTS<br/>gpt-4o-mini-tts]
+    tools --> menu[(Menu: 144 items)]
+    tools --> zones[(Zones: 16 neighborhoods)]
+    tools --> order[(Order state)]
+    LLM -- reply text --> speech[Numbers to spoken Arabic]
+    speech --> TTS[TTS: gpt-4o-mini-tts]
     TTS --> out((Arabic audio))
 ```
 
@@ -46,12 +46,12 @@ next. The caller can give things in any order, and anything can change until the
 stateDiagram-v2
     direction LR
     [*] --> Collecting
-    Collecting --> Collecting: service · location · items<br/>(any order, any change)
-    Collecting --> Quoted: get_quote<br/>(nothing missing,<br/>all items available)
-    Quoted --> Collecting: any change<br/>(quote is now stale)
-    Quoted --> Confirmed: caller says yes<br/>in a later turn
+    Collecting --> Collecting: service, location, items (any order, any change)
+    Collecting --> Quoted: get_quote (nothing missing, all available)
+    Quoted --> Collecting: any change (quote is now stale)
+    Quoted --> Confirmed: caller says yes in a later turn
     Confirmed --> [*]
-    Collecting --> Human: complaint / human<br/>(any time)
+    Collecting --> Human: complaint or human (any time)
     Quoted --> Human
     Human --> [*]
 ```

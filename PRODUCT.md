@@ -18,12 +18,12 @@ loop usable by an operations team.
 
 ```mermaid
 flowchart LR
-    A[Request] --> B[Write test calls<br/>+ expected results]
-    B --> C[Make the change<br/>new version]
-    C --> D{Run all calls<br/>× 5, new vs prod}
+    A[Request] --> B[Write test calls and expected results]
+    B --> C[Make the change]
+    C --> D{Run all calls 5 times, new vs prod}
     D -- regression --> C
-    D -- gates pass --> E[Review report<br/>+ listen to samples]
-    E -- approve --> F[Small share<br/>of live calls]
+    D -- gates pass --> E[Review report, listen to samples]
+    E -- approve --> F[Small share of live calls]
     F -- metrics OK --> G[All calls]
     F -- problem --> R[Roll back]
     G -- problem --> R

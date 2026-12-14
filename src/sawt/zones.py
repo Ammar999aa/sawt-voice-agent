@@ -12,7 +12,7 @@ from pathlib import Path
 
 from rapidfuzz import fuzz
 
-from sawt.arabic import tokens
+from sawt.arabic import strip_prefix, tokens
 
 DEFAULT_ZONES_PATH = Path(__file__).resolve().parents[2] / "data" / "zones.json"
 
@@ -131,14 +131,23 @@ class Zones:
         if other_city:
             return LocationResult(Status.CITY_NOT_SERVED, city_mentioned=other_city)
 
+        # Also read each word without an attached ب / ل / و: "بحطين" (in Hittin), "لأبحر".
+        readings = (words, [_drop_preposition(w) for w in words])
         matches = [self.zones[zid] for zid, variants in self._names.items()
-                   if any(_contains(words, v) for v in variants)]
+                   if any(_contains(ws, v) for v in variants for ws in readings)]
 
         if len(matches) == 1:
             return LocationResult(Status.FOUND, zone=matches[0])
         if len(matches) > 1:
             return LocationResult(Status.AMBIGUOUS, candidates=tuple(matches))
         return LocationResult(Status.UNKNOWN)
+
+
+def _drop_preposition(word: str) -> str:
+    """"بحطين" -> "حطين". Only an extra reading: the original word is always tried too."""
+    if word[:1] in ("ب", "ل", "و") and len(word) >= 4:
+        return strip_prefix(word[1:])  # "بالروضة" is already handled; "بأبحر" -> "ابحر"
+    return word
 
 
 def _contains(words: list[str], name: tuple[str, ...]) -> bool:

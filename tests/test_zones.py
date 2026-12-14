@@ -114,3 +114,19 @@ def test_branches_must_match_menu(tmp_path):
     path = _write_modified(tmp_path, lambda d: d["branches"].pop("ruh_malqa"))
     with pytest.raises(ZoneDataError, match="menu branches"):
         Zones.load(path, branch_ids=Menu.load().branches)
+
+
+@pytest.mark.parametrize("text, zone_id", [
+    ("بحطين", "ruh_hittin"),               # ب: "in Hittin"
+    ("لحطين", "ruh_hittin"),               # ل: "to Hittin"
+    ("وحطين", "ruh_hittin"),               # و: "and Hittin"
+    ("بأبحر", "jed_obhur"),
+    ("ابي توصيل لابحر", "jed_obhur"),
+])
+def test_neighborhood_with_an_attached_preposition(zones, text, zone_id):
+    assert found(zones, text).id == zone_id
+
+
+@pytest.mark.parametrize("text", ["بيت", "لاحول", "ولا شي"])
+def test_dropping_a_preposition_does_not_invent_a_neighborhood(zones, text):
+    assert zones.resolve(text).status == Status.UNKNOWN

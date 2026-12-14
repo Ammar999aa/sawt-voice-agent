@@ -31,6 +31,9 @@ class Session:
     complaint_id: str | None = None
     transferred: bool = False
     notes: list[str] = field(default_factory=list)
+    # From a location we can't deliver to: the branch to offer for pickup. Kept here
+    # because tool results leave the context after the turn; the summary shows it.
+    nearest_branch: str | None = None
 
     def __post_init__(self):
         if self.order is None:
@@ -124,6 +127,7 @@ def _set_location(s: Session, a: SetLocation) -> dict:
         if e.code != "not_deliverable":
             raise
         nearest = s.zones.branches[found.zone.branch_id]
+        s.nearest_branch = nearest.id
         return _fail("not_deliverable", location=found.zone.name_ar,
                      nearest_branch={"id": nearest.id, "name_ar": nearest.name_ar},
                      hint="offer pickup from this branch; if the caller agrees, call "
@@ -325,6 +329,9 @@ def summary(session: Session) -> dict:
         "total_read_back": o.quoted_rev == o.rev,
         "order_id": o.order_id,
     }
+    if session.nearest_branch and o.branch_id is None:
+        near = session.zones.branches[session.nearest_branch]
+        out["nearest_branch_for_pickup"] = {"id": near.id, "name_ar": near.name_ar}
     if session.complaint_id:
         out["complaint_ticket"] = session.complaint_id
     if session.transferred:

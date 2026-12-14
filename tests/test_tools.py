@@ -144,6 +144,22 @@ def test_out_of_range_names_the_nearest_branch(s):
     assert s.order.zone is None
 
 
+def test_nearest_branch_stays_in_the_summary_until_a_branch_is_chosen(s):
+    # Found by the benchmark: the caller says "pickup from the nearest branch" a turn later,
+    # when the not_deliverable result has already left the model's context.
+    call(s, "set_service", service="delivery")
+    call(s, "set_location", text="الشفا")
+    r = call(s, "set_service", service="pickup")
+    assert r["order"]["nearest_branch_for_pickup"] == {"id": "ruh_olaya", "name_ar": "فرع العليا"}
+    r = call(s, "choose_branch", branch="ruh_olaya")
+    assert "nearest_branch_for_pickup" not in r["order"]
+
+
+def test_no_nearest_branch_without_an_out_of_range_location(s):
+    r = call(s, "set_service", service="pickup")
+    assert "nearest_branch_for_pickup" not in r["order"]
+
+
 @pytest.mark.parametrize("branch", ["ruh_narjis", "فرع النرجس", "النرجس", "نرجس"])
 def test_choose_branch_by_id_or_arabic_name(s, branch):
     call(s, "set_service", service="pickup")

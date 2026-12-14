@@ -38,8 +38,13 @@ def main() -> None:
         parser.error("--mode file needs --in with at least one WAV file")
 
     load_dotenv()
+    llm_key = os.getenv("LLM_API_KEY") or os.getenv("OPENROUTER_API_KEY")
+    if not llm_key:
+        parser.error("no LLM key: set OPENROUTER_API_KEY in .env (see README)")
+    if args.mode != "text" and not os.getenv("OPENAI_API_KEY"):
+        parser.error(f"--mode {args.mode} needs OPENAI_API_KEY in .env for speech (see README)")
     # The agent's LLM: any OpenAI-compatible endpoint (OpenRouter by default).
-    llm = OpenAI(api_key=os.getenv("LLM_API_KEY") or os.getenv("OPENROUTER_API_KEY"),
+    llm = OpenAI(api_key=llm_key,
                  base_url=os.getenv("LLM_BASE_URL") or DEFAULT_BASE_URL,
                  max_retries=0)  # the agent does its own retry
     model = os.getenv("LLM_MODEL") or DEFAULT_MODEL  # an empty LLM_MODEL= means the default
@@ -60,7 +65,8 @@ def main() -> None:
     for n, text in enumerate(_caller_turns(args, voice), 1):
         if not text:
             continue
-        print(f"\nالمتصل: {text}")
+        if args.mode != "text":  # what STT heard; in text mode it's already on screen
+            print(f"\nالمتصل: {text}")
         reply = agent.respond(text)
         if args.show_state:
             for t in agent.trace:

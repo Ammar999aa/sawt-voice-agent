@@ -12,7 +12,9 @@ from sawt.speech_text import to_speech
 from sawt.tools import Session, summary, to_json
 from sawt.zones import Zones
 
-DEFAULT_MODEL = "gpt-4.1-mini"
+# Chosen by the LLM benchmark: bench/results/llm.md
+DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash"
+DEFAULT_BASE_URL = "https://openrouter.ai/api/v1"
 
 
 def main() -> None:
@@ -23,10 +25,10 @@ def main() -> None:
 
     load_dotenv()
     # Any OpenAI-compatible endpoint works (OpenAI, OpenRouter, a local server).
-    client = OpenAI(api_key=os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY"),
-                    base_url=os.getenv("LLM_BASE_URL") or None,
+    client = OpenAI(api_key=os.getenv("LLM_API_KEY") or os.getenv("OPENROUTER_API_KEY"),
+                    base_url=os.getenv("LLM_BASE_URL") or DEFAULT_BASE_URL,
                     max_retries=0)  # the agent does its own retry
-    model = os.getenv("LLM_MODEL", DEFAULT_MODEL)
+    model = os.getenv("LLM_MODEL") or DEFAULT_MODEL  # an empty LLM_MODEL= means the default
 
     menu = Menu.load()
     zones = Zones.load(branch_ids=menu.branches)

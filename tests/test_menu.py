@@ -133,6 +133,29 @@ def test_search_tolerates_a_full_utterance(menu):
     assert ids(menu, "أبي large meal بدون صوص برجر دجاج", n=2) == {"sandwiches_04", "sandwiches_05"}
 
 
+@pytest.mark.parametrize("sentence", [
+    "ابي كبسة دجاج لو سمحت",       # polite padding
+    "امم يعني كبسة دجاج",          # fillers
+    "كب كبسة دجاج",                # a stutter
+    "كبسة دجاج حار خفيف فردي",     # options in the same breath
+])
+def test_extra_words_do_not_lower_the_score(menu, sentence):
+    [short] = menu.search("كبسة دجاج", limit=1)
+    [long] = menu.search(sentence, limit=1)
+    assert long.item.id == short.item.id == "rice_01"
+    assert long.score == short.score == 1.0
+
+
+def test_search_ties_go_to_the_name_that_explains_more_of_the_query(menu):
+    # حمص and حمص باللحم both contain all their name words; the second also explains "لحم"
+    assert [r.item.id for r in menu.search("حمص لحم", limit=2)] == ["appetizers_02", "appetizers_01"]
+
+
+def test_a_change_of_mind_mid_sentence_returns_both_dishes(menu):
+    # Which one the caller wants is the LLM's call; search must offer both.
+    assert ids(menu, "كبسة لحم لا لا دجاج", n=2) == {"rice_01", "rice_02"}
+
+
 def test_search_ignores_quantities_in_both_digit_systems(menu):
     assert ids(menu, "عطني ٢ شاورما دجاج", n=1) == {"sandwiches_07"}
     assert ids(menu, "عطني 2 شاورما دجاج", n=1) == {"sandwiches_07"}

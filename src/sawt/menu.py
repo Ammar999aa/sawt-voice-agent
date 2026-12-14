@@ -115,13 +115,14 @@ class Menu:
         return self.items.get(item_id)
 
     def search(self, query: str, branch: str | None = None, limit: int = 5) -> list[SearchResult]:
-        """Rank items by how well their name matches the query.
+        """Rank items by how much of their name the query contains.
 
-        Score = 0.7 * share of the item's name words found in the query
-              + 0.3 * share of the query's words found in the item's names.
+        Score = share of the item's name words found in the query (best of its
+        Arabic and English names). Extra words in the query (ابي، لو سمحت، large,
+        a stutter) don't lower it, so a whole caller sentence finds the same dish
+        as a short query. Ties are broken by how many query words the name
+        explains: "حمص لحم" puts حمص باللحم ahead of حمص.
         Unavailable items are still returned (flagged) so the agent can say so.
-
-        The parameter values may need to be changed.
         """
         # Each query word with its possible readings, e.g. "وحمص" -> ("وحمص", "حمص")
         q = [variants(t) for t in tokens(query) if not t.isdigit()]
@@ -135,12 +136,11 @@ class Menu:
             item_cov = max(sum(_best(t, q_flat) for t in name) / len(name) for name in names)
             # A query word counts once, by its best-matching reading
             query_cov = sum(max(_best(v, all_tokens) for v in readings) for readings in q) / len(q)
-            score = 0.7 * item_cov + 0.3 * query_cov
-            if score >= _MIN_SCORE:
+            if item_cov >= _MIN_SCORE:
                 available = item.available_at(branch) if branch else None
-                results.append(SearchResult(item, round(score, 3), available))
-        results.sort(key=lambda r: (-r.score, r.item.id))
-        return results[:limit]
+                results.append((query_cov, SearchResult(item, round(item_cov, 3), available)))
+        results.sort(key=lambda r: (-r[1].score, -r[0], r[1].item.id))
+        return [r for _, r in results[:limit]]
 
 
 def _build_items(rows: list[dict], branches: tuple[str, ...]) -> dict[str, MenuItem]:

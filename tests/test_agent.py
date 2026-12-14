@@ -71,6 +71,37 @@ def test_duplicate_change_in_one_turn_runs_once():
     assert "duplicate" in a.trace[1].result
 
 
+def _pickup_ready(a):
+    a.session.order.set_service("pickup")
+    a.session.order.set_branch("ruh_narjis")
+
+
+KABSA = dict(item_id="rice_01", quantity=1,
+             options={"portion": ["single"], "rice": ["original"], "spice_level": ["mild"]})
+
+
+def test_a_failed_call_is_run_again_after_the_order_changes():
+    # Found by the benchmark: get_quote failed (no items yet), the model added the item and
+    # asked again, and got the old failure replayed four times as a "duplicate".
+    a, _ = agent(calls(tool_call("get_quote", 0), tool_call("add_item", 1, **KABSA),
+                       tool_call("get_quote", 2)), says("المجموع 42"))
+    _pickup_ready(a)
+    a.respond("فردي، رز أصلي، حار خفيف")
+    assert a.trace[0].result["error"] == "incomplete"
+    assert a.trace[2].result["ok"] and "duplicate" not in a.trace[2].result
+    assert a.trace[2].result["total"] == 42
+
+
+def test_a_second_quote_after_a_change_is_not_the_old_total():
+    a, _ = agent(calls(tool_call("add_item", 0, **KABSA), tool_call("get_quote", 1),
+                       tool_call("update_item", 2, line_id=1, quantity=2), tool_call("get_quote", 3)),
+                 says("المجموع 84"))
+    _pickup_ready(a)
+    a.respond("خلها ثنتين")
+    assert a.trace[1].result["total"] == 42
+    assert a.trace[3].result["total"] == 84
+
+
 def test_timeout_is_retried_once():
     a, _ = agent(timeout_error(), says("هلا"))
     assert a.respond("السلام عليكم") == "هلا"

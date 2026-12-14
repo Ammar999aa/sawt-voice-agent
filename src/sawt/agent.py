@@ -109,7 +109,10 @@ class Agent:
                     result = {**done[key], "duplicate": "same call already made this turn; not repeated"}
                 else:
                     result = call_tool(self.session, name, args)
-                    if name not in READ_ONLY:
+                    # Remember only changes that went through. A failed call changed nothing,
+                    # so running it again is safe and may now succeed; and get_quote must
+                    # always run, or a quote after a change would replay the old total.
+                    if name not in READ_ONLY and name != "get_quote" and result.get("ok"):
                         done[key] = result
                 invalid += result.get("error") in _INVALID
                 self.trace.append(ToolTrace(name, args, result))
